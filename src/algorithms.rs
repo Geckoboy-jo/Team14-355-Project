@@ -3,7 +3,7 @@
 // Some of these can be done by hand, others are more modern and it may be better to just use a 
 // crate for them rather than write them by hand.
 
-pub fn caesar_encrypt(content: &str, shift: u32) -> (String, String) {
+pub fn caesar_encrypt(content: &str) -> (String, String) {
     let shift = shift % 26;
     let mut encrypted = String::with_capacity(content.len());
 

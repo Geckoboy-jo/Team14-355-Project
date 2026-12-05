@@ -36,12 +36,13 @@ impl Manager {
             key.push_str(&algorithm.to_string());
 
             if algorithm == 0 {
-                let shift = random_u32(1, 25);
-                let (encrypted, _) = caesar_encrypt(&self.content, shift);
+                let (encrypted, shift) = caesar_encrypt(&self.content);
                 self.content = encrypted;
-                key.push_str(&format!("{shift:02}"));
-            } else {
+                key.push_str(&shift);
+            } 
+            else if algorithm == 1 {
                 self.content = reverse_string(&self.content);
+                key.push_str("0"); // Using "0" as a placeholder for the reverse operation
             }
 
             let _ = operation;
@@ -110,60 +111,11 @@ impl Manager {
     }
 }
 
-pub fn caesar_encrypt(content: &str, shift: u32) -> (String, String) {
-    let shift = shift % 26;
-    let mut encrypted = String::with_capacity(content.len());
 
-    for c in content.chars() {
-        encrypted.push(match c {
-            'A'..='Z' => ((c as u32 - 'A' as u32 + shift) % 26 + 'A' as u32) as u8 as char,
-            'a'..='z' => ((c as u32 - 'a' as u32 + shift) % 26 + 'a' as u32) as u8 as char,
-            _ => c,
-        });
-    }
-
-    (encrypted, format!("{shift:02}"))
-}
-
-pub fn caesar_decrypt(content: &str, shift: u32) -> String {
-    let shift = shift % 26;
-    content
-        .chars()
-        .map(|c| match c {
-            'A'..='Z' => ((c as u32 - 'A' as u32 + 26 - shift) % 26 + 'A' as u32) as u8 as char,
-            'a'..='z' => ((c as u32 - 'a' as u32 + 26 - shift) % 26 + 'a' as u32) as u8 as char,
-            _ => c,
-        })
-        .collect()
-}
 
 pub fn reverse_string(content: &str) -> String {
     content.chars().rev().collect()
 }
-
-pub fn CeasarEnc(content: String) -> (String, String) {
-    let (encrypted, key) = caesar_encrypt(&content, random_u32(1, 25));
-    (encrypted, key)
-}
-
-pub fn CeasarDec(content: String, key: String) -> String {
-    key.parse::<u32>()
-        .ok()
-        .map(|shift| caesar_decrypt(&content, shift))
-        .unwrap_or(content)
-}
-
-pub fn caesar_enc(content: &str, shift: u32) -> (String, String) {
-    caesar_encrypt(content, shift)
-}
-
-pub fn caesar_dec(content: &str, key: &str) -> String {
-    key.parse::<u32>()
-        .ok()
-        .map(|shift| caesar_decrypt(content, shift))
-        .unwrap_or_else(|| content.to_string())
-}
-
 fn random_u32(min: u32, max: u32) -> u32 {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
