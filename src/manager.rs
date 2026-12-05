@@ -1,5 +1,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
-
+//file formate <key><content>
+//key first digit is number of operations, then the numbers after represent the algorithems and key to that for example 
+// 21'7'2'0' two operations first is ceasare with a shift of 7 second is a reverse operation with a placeholder "0"
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manager {
     pub content: String,
@@ -41,11 +43,11 @@ impl Manager {
             if algorithm == 0 {
                 let (encrypted, shift) = caesar_encrypt(&self.content);
                 self.content = encrypted;
-                key.push_str(&shift);
+                key.push_str(&format!("'{shift}'"));
             } 
             else if algorithm == 1 {
                 self.content = reverse_string(&self.content);
-                key.push_str("0"); // Using "0" as a placeholder for the reverse operation
+                key.push_str("'0'"); // Using "0" as a placeholder for the reverse operation
             }
 
             let _ = operation;
@@ -77,12 +79,13 @@ impl Manager {
                 if position + 3 > key_remainder.len() {
                     return self;
                 }
-                let shift = key_remainder[position + 1..position + 3].parse::<u32>();
+                let end_pos = key_remainder[position + 1..].find('\'').unwrap_or(0) + position + 1;
+                let shift = key_remainder[position + 1..end_pos].parse::<u32>();
                 let Ok(shift) = shift else {
                     return self;
                 };
                 operations.push((0, shift));
-                position += 3;
+                position = end_pos + 1;
             } else if bytes[position] == b'1' {
                 operations.push((1, 0));
                 position += 1;
