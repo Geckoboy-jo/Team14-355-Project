@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub struct Manager {
     pub content: String,
     pub key: String,
+    pub numAlgorithms: u32,
 }
 
 impl Default for Manager {
@@ -17,6 +18,7 @@ impl Manager {
         Self {
             content: String::new(),
             key: String::new(),
+            numAlgorithms: 2,
         }
     }
 
@@ -24,11 +26,12 @@ impl Manager {
         Self {
             content: content.into(),
             key: String::new(),
+            numAlgorithms: 2,
         }
     }
 
     pub fn encrypt(&mut self) -> &mut Self {
-        let operations = random_u32(1, 3) as usize;
+        let operations = random_u32(1, self.numAlgorithms+1) as usize;
         let mut key = format!("{operations}");
 
         for operation in 0..operations {
@@ -49,6 +52,7 @@ impl Manager {
         }
 
         self.key = key;
+        self.numAlgorithms = operations as u32;
         self
     }
 
