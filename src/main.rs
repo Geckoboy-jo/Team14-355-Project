@@ -1,6 +1,7 @@
-mod parser
+mod parser;
+mod manager;
 
 fn main() {
     println!("Hello, world!");
-    println!("CLI/Manager here?")
+    println!("CLI/Manager here?");
 }
