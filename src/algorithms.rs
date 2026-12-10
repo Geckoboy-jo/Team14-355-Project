@@ -34,6 +34,26 @@ impl Algorithm for Caesar {
     }
 }
 
+struct Vigenere;
+
+impl Algorithm for Vigenere {
+    fn id(&self) -> u32 {
+        1
+    }
+
+    fn encrypt(&self, content: &str) -> Result<(String, String), String> {
+        let key = random_u32(0, 9).to_string();
+        Ok((vigenere_encrypt(key.clone(), content.to_string()), key))
+    }
+
+    fn decrypt(&self, content: &str, key: &str) -> Result<String, String> {
+        if key.is_empty() || !key.bytes().all(|digit| digit.is_ascii_digit()) {
+            return Err("Vigenère key must contain one or more digits".to_string());
+        }
+        Ok(vigenere_decrypt(key.to_string(), content.to_string()))
+    }
+}
+
 pub fn caesar_encrypt(content: &str, shift: u32) -> String {
     let shift = shift % 26;
     let mut encrypted = String::with_capacity(content.len());
