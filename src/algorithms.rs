@@ -42,23 +42,13 @@ impl Algorithm for Vigenere {
     }
 
     fn encrypt(&self, content: &str) -> Result<(String, String), String> {
-<<<<<<< Updated upstream
-        let key = random_u32(0, 9).to_string();
-=======
         let key = (0..10)
             .map(|_| (random_u32(0, 9) + b'0') as char)
             .collect::<String>();
->>>>>>> Stashed changes
         Ok((vigenere_encrypt(key.clone(), content.to_string()), key))
     }
 
     fn decrypt(&self, content: &str, key: &str) -> Result<String, String> {
-<<<<<<< Updated upstream
-        if key.is_empty() || !key.bytes().all(|digit| digit.is_ascii_digit()) {
-            return Err("Vigenère key must contain one or more digits".to_string());
-        }
-=======
->>>>>>> Stashed changes
         Ok(vigenere_decrypt(key.to_string(), content.to_string()))
     }
 }
