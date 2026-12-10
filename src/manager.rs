@@ -33,7 +33,7 @@ impl Manager {
     }
 
     pub fn encrypt(&mut self) -> Result<&mut Self, String> {
-        // AES and Triple DES roughly double the text each pass (hex output + IV + padding), 
+        // AES and Triple DES roughly double the text each pass (hex output + IV + padding),
         // so a long chain grows exponentially. 8 keeps the worst case around tens of KB.
         let operation_count = random_u32(1, 8) as usize;
         let (encrypted, key) = encrypt_operations(&self.content, operation_count, ALGORITHMS)?;
