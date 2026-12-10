@@ -67,7 +67,10 @@ impl Manager {
     }
 }
 
-fn encrypt_operations(
+/// Encrypts `content` with `operation_count` steps, each picked at random from
+/// `algorithms`. Pass your own list to choose which algorithms may be used;
+/// `Manager` passes the built-in `ALGORITHMS`.
+pub fn encrypt_operations(
     content: &str,
     operation_count: usize,
     algorithms: &[&dyn Algorithm],
@@ -94,7 +97,9 @@ fn encrypt_operations(
     Ok((encrypted, Key::new(operations)))
 }
 
-fn decrypt_operations(
+/// Undoes `encrypt_operations`. `algorithms` must contain every algorithm
+/// the key mentions.
+pub fn decrypt_operations(
     content: &str,
     key: &Key,
     algorithms: &[&dyn Algorithm],
@@ -241,5 +246,24 @@ mod tests {
 
         assert!(manager.decrypt().is_err());
         assert_eq!(manager.content, "unchanged");
+    }
+
+    #[test]
+    fn chains_every_registered_algorithm_once() {
+        // Builds a key that uses each algorithm in ALGORITHMS exactly once, so
+        // every algorithm file is exercised through the manager on each run.
+        let original = "Every algorithm, chained! 2026";
+        let mut text = original.to_string();
+        let mut operations = Vec::new();
+        for algorithm in ALGORITHMS {
+            let (encrypted, key) = algorithm.encrypt(&text).unwrap();
+            text = encrypted;
+            operations.push(Operation {
+                algorithm_id: algorithm.id(),
+                key,
+            });
+        }
+        let key = Key::new(operations).encode();
+        assert_eq!(Manager::new().decrypt_text(text, key).unwrap(), original);
     }
 }

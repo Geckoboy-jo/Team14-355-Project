@@ -1,6 +1,3 @@
-//! All of the crate's randomness comes from here, so there is one place to
-//! audit or change. Bytes come from the operating system's secure random
-//! source (via the `getrandom` crate), not from the clock.
 
 /// `count` random bytes from the OS. Used for keys and IVs.
 pub(crate) fn random_bytes(count: usize) -> Vec<u8> {
